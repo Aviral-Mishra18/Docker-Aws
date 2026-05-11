@@ -7,7 +7,9 @@ import { SocketIOProvider } from "y-socket.io"
 function App() {
 
   const editorRef = useRef(null)
-  const [username, setUsername] = useState("")
+  const [username, setUsername] = useState(() => {
+    return new URLSearchParams(window.location.search).get("username") || ""
+  })
 
   const ydoc = useMemo(() => new Y.Doc(), [])
   const YText = useMemo(() => ydoc.getText("monaco"), [ydoc])
@@ -26,27 +28,41 @@ function App() {
     )
   }
 
+  const handlejoin = (e) => {
+    e.preventDefault()
+    const val = e.target.username.value.trim()
+    if (val) {
+      setUsername(val)
+      window.history.pushState({}, "", "?username=" + val)
+    }
+  }
+
   if (!username) {
     return (
-      <main className="h-screen w-full bg-gray-950 flex gap-4 p-4 item-center  justify-center">
-        <div classname="flex flex-col gap-4">
-          <input
-            type="text"
-            placeholder="Enter your username"
-            classname="p-2 rounded-lg bg-gray-800 text-white"
-            value={username}
-            onChange={(e) => setUsername(e.target.value)}
-          />
-          <button
-            className="p-2 rounded-lg bg-amber-50 text-gray-950 font-bold"
-            onClick={() => {
-              if (username.trim()) {
-                setUsername(username.trim)
-              }
-            }}
-          >
-            Join
-          </button>
+      <main className="h-screen w-full bg-gray-950 flex flex-col items-center justify-center p-4">
+        <div className="w-full max-w-md p-8 rounded-2xl bg-gray-900 border border-gray-800 shadow-2xl">
+          <h1 className="text-3xl font-bold text-white mb-6 text-center">Join Workspace</h1>
+          <form
+            onSubmit={handlejoin}
+            className="flex flex-col gap-5">
+            <div className="flex flex-col gap-2">
+              <label className="text-gray-400 text-sm font-medium ml-1">Username</label>
+              <input
+                name="username"
+                type="text"
+                required
+                autoFocus
+                placeholder="Enter your username"
+                className="p-3 rounded-xl bg-gray-800 text-white border border-gray-700 focus:outline-none focus:ring-2 focus:ring-amber-200 transition-all"
+              />
+            </div>
+            <button
+              type="submit"
+              className="p-3 mt-2 rounded-xl bg-amber-50 text-gray-950 font-bold hover:bg-amber-100 active:scale-[0.98] transition-all cursor-pointer shadow-lg"
+            >
+              Join Now
+            </button>
+          </form>
         </div>
       </main>
     )
